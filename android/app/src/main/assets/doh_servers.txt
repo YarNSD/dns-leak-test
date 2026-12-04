@@ -1,0 +1,94 @@
+# Public DNS-over-HTTPS (DoH) Servers
+# Format: <url> # <optional description>
+
+https://cloudflare-dns.com/dns-query # Cloudflare
+https://1.1.1.1/dns-query # Cloudflare (IPv4 Primary)
+https://1.0.0.1/dns-query # Cloudflare (IPv4 Secondary)
+https://1.1.1.2/dns-query # Cloudflare Malware Blocking (IPv4)
+https://1.0.0.2/dns-query # Cloudflare Malware Blocking Secondary (IPv4)
+https://1.1.1.3/dns-query # Cloudflare Family (IPv4)
+https://1.0.0.3/dns-query # Cloudflare Family Secondary (IPv4)
+https://94.140.14.14/dns-query # AdGuard Default (IPv4 Primary)
+https://94.140.15.15/dns-query # AdGuard Default (IPv4 Secondary)
+https://94.140.14.15/dns-query # AdGuard Family (IPv4 Primary)
+https://94.140.15.16/dns-query # AdGuard Family (IPv4 Secondary)
+https://94.140.14.140/dns-query # AdGuard Unfiltered (IPv4 Primary)
+https://94.140.14.141/dns-query # AdGuard Unfiltered (IPv4 Secondary)
+https://security.cloudflare-dns.com/dns-query # Cloudflare Malware Blocking
+https://family.cloudflare-dns.com/dns-query # Cloudflare Family
+https://dns.google/dns-query # Google Public DNS
+https://8.8.8.8/dns-query # Google (IPv4 Primary)
+https://8.8.4.4/dns-query # Google (IPv4 Secondary)
+https://dns.quad9.net/dns-query # Quad9 (Recommended)
+https://dns9.quad9.net/dns-query # Quad9 (Unsecured)
+https://dns10.quad9.net/dns-query # Quad9 (Unsecured No-ECS)
+https://dns11.quad9.net/dns-query # Quad9 (Secured + ECS)
+https://dns.adguard-dns.com/dns-query # AdGuard Default
+https://family.adguard-dns.com/dns-query # AdGuard Family
+https://unfiltered.adguard-dns.com/dns-query # AdGuard Unfiltered
+https://dns.nextdns.io/dns-query # NextDNS Anycast
+https://doh.opendns.com/dns-query # Cisco OpenDNS
+https://doh.familyshield.opendns.com/dns-query # OpenDNS FamilyShield
+https://doh.sandbox.opendns.com/dns-query # OpenDNS Sandbox
+https://doh.cleanbrowsing.org/doh/family-filter/ # CleanBrowsing Family
+https://doh.cleanbrowsing.org/doh/adult-filter/ # CleanBrowsing Adult
+https://doh.cleanbrowsing.org/doh/security-filter/ # CleanBrowsing Security
+https://freedns.controld.com/p0 # Control D Unfiltered
+https://freedns.controld.com/p1 # Control D Malware
+https://freedns.controld.com/p2 # Control D Malware + Ads
+https://freedns.controld.com/p3 # Control D Malware + Ads + Social
+https://freedns.controld.com/family # Control D Family
+https://unfiltered.joindns4.eu/dns-query # DNS4EU Unfiltered
+https://protective.joindns4.eu/dns-query # DNS4EU Protective
+https://noads.joindns4.eu/dns-query # DNS4EU NoAds
+https://child.joindns4.eu/dns-query # DNS4EU Child Protection
+https://child-noads.joindns4.eu/dns-query # DNS4EU Child + NoAds
+https://doh.dns.sb/dns-query # DNS.SB
+https://doh.libredns.gr/dns-query # LibreDNS
+https://doh.libredns.gr/noads # LibreDNS NoAds
+https://dns.digitale-gesellschaft.ch/dns-query # Digitale Gesellschaft (CH)
+https://dns1.digitale-gesellschaft.ch/dns-query # Digitale Gesellschaft 1 (CH)
+https://dns2.digitale-gesellschaft.ch/dns-query # Digitale Gesellschaft 2 (CH)
+https://doh.ffmuc.net/dns-query # Freifunk Muenchen (DE)
+https://dns.switch.ch/dns-query # SWITCH (CH)
+https://anycast.uncensoreddns.org/dns-query # UncensoredDNS Anycast
+https://unicast.uncensoreddns.org/dns-query # UncensoredDNS Unicast
+https://dnsforge.de/dns-query # DNSforge (DE)
+https://clean.dnsforge.de/dns-query # DNSforge Clean (DE)
+https://hard.dnsforge.de/dns-query # DNSforge Hard (DE)
+https://wikimedia-dns.org/dns-query # Wikimedia DNS
+https://doh.applied-privacy.net/query # Applied Privacy (AT)
+https://dns.aa.net.uk/dns-query # Andrews & Arnold (UK)
+https://private.canadianshield.cira.ca/dns-query # CIRA Canadian Shield Private
+https://protected.canadianshield.cira.ca/dns-query # CIRA Canadian Shield Protected
+https://family.canadianshield.cira.ca/dns-query # CIRA Canadian Shield Family
+https://odvr.nic.cz/doh # CZ.NIC ODVR (CZ)
+https://public.dns.iij.jp/dns-query # IIJ Public DNS (JP)
+https://dns.twnic.tw/dns-query # TWNIC Quad101 (TW)
+https://dns.alidns.com/dns-query # Alibaba AliDNS
+https://doh.pub/dns-query # DNSPod / Tencent
+https://dns.pub/dns-query # DNSPod
+https://dns.surfsharkdns.com/dns-query # Surfshark DNS
+https://dns.comss.one/dns-query # Comss.one DNS
+https://dns.njal.la/dns-query # Njalla DNS
+https://dns.hostux.net/dns-query # Hostux Network
+https://dns.tiar.app/dns-query # Tiar.app
+https://dns.brahma.world/dns-query # Brahma World
+https://sky.rethinkdns.com/dns-query # RethinkDNS
+https://mozilla.cloudflare-dns.com/dns-query # Cloudflare (Mozilla)
+https://chrome.cloudflare-dns.com/dns-query # Cloudflare (Chrome)
+https://dns64.cloudflare-dns.com/dns-query # Cloudflare DNS64
+https://common.dot.dns.yandex.net/dns-query # Yandex DNS Common
+https://safe.dot.dns.yandex.net/dns-query # Yandex DNS Safe
+https://family.dot.dns.yandex.net/dns-query # Yandex DNS Family
+https://doh.360.cn/dns-query # 360 Secure DNS
+https://doh.li/dns-query # doh.li
+https://dns.bebasid.com/dns-query # BebasID
+https://dns.keweon.center/dns-query # keweon
+https://doh-de.blahdns.com/dns-query # BlahDNS (DE)
+https://doh-jp.blahdns.com/dns-query # BlahDNS (JP)
+https://doh-fi.blahdns.com/dns-query # BlahDNS (FI)
+https://doh-sg.blahdns.com/dns-query # BlahDNS (SG)
+https://doh.centraleu.pi-dns.com/dns-query # Pi-DNS (Central EU)
+https://doh.westus.pi-dns.com/dns-query # Pi-DNS (West US)
+https://doh.eastus.pi-dns.com/dns-query # Pi-DNS (East US)

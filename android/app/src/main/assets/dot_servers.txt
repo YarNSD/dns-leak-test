@@ -1,0 +1,68 @@
+# Public DNS-over-TLS (DoT) Servers (Port 853)
+# Format: <hostname[:port]> # <optional description>
+
+one.one.one.one # Cloudflare
+1dot1dot1dot1.cloudflare-dns.com # Cloudflare
+security.cloudflare-dns.com # Cloudflare Malware Blocking
+family.cloudflare-dns.com # Cloudflare Family
+dns.google # Google Public DNS
+8.8.8.8 # Google (IPv4 Primary)
+8.8.4.4 # Google (IPv4 Secondary)
+dns.quad9.net # Quad9 (Recommended)
+dns9.quad9.net # Quad9 (Unsecured)
+dns10.quad9.net # Quad9 (Unsecured No-ECS)
+dns11.quad9.net # Quad9 (Secured + ECS)
+dns.adguard-dns.com # AdGuard Default
+family.adguard-dns.com # AdGuard Family
+unfiltered.adguard-dns.com # AdGuard Unfiltered
+dns.nextdns.io # NextDNS Anycast
+dns.opendns.com # Cisco OpenDNS
+familyshield.opendns.com # OpenDNS FamilyShield
+sandbox.opendns.com # OpenDNS Sandbox
+family-filter-dns.cleanbrowsing.org # CleanBrowsing Family
+adult-filter-dns.cleanbrowsing.org # CleanBrowsing Adult
+security-filter-dns.cleanbrowsing.org # CleanBrowsing Security
+p0.freedns.controld.com # Control D Unfiltered
+p1.freedns.controld.com # Control D Malware
+p2.freedns.controld.com # Control D Malware + Ads
+p3.freedns.controld.com # Control D Malware + Ads + Social
+family.freedns.controld.com # Control D Family
+unfiltered.joindns4.eu # DNS4EU Unfiltered
+protective.joindns4.eu # DNS4EU Protective
+noads.joindns4.eu # DNS4EU NoAds
+child.joindns4.eu # DNS4EU Child Protection
+child-noads.joindns4.eu # DNS4EU Child + NoAds
+dot.dns.sb # DNS.SB
+dot.libredns.gr # LibreDNS
+dns.digitale-gesellschaft.ch # Digitale Gesellschaft (CH)
+dns1.digitale-gesellschaft.ch # Digitale Gesellschaft 1 (CH)
+dns2.digitale-gesellschaft.ch # Digitale Gesellschaft 2 (CH)
+dot.ffmuc.net # Freifunk Muenchen (DE)
+dns.switch.ch # SWITCH (CH)
+anycast.uncensoreddns.org # UncensoredDNS Anycast
+unicast.uncensoreddns.org # UncensoredDNS Unicast
+dnsforge.de # DNSforge (DE)
+clean.dnsforge.de # DNSforge Clean (DE)
+hard.dnsforge.de # DNSforge Hard (DE)
+wikimedia-dns.org # Wikimedia DNS
+common.dot.dns.yandex.net # Yandex DNS Common
+safe.dot.dns.yandex.net # Yandex DNS Safe
+family.dot.dns.yandex.net # Yandex DNS Family
+dot1.applied-privacy.net # Applied Privacy (AT)
+dns.aa.net.uk # Andrews & Arnold (UK)
+private.canadianshield.cira.ca # CIRA Canadian Shield Private
+protected.canadianshield.cira.ca # CIRA Canadian Shield Protected
+family.canadianshield.cira.ca # CIRA Canadian Shield Family
+odvr.nic.cz # CZ.NIC ODVR (CZ)
+public.dns.iij.jp # IIJ Public DNS (JP)
+101.101.101.101 # TWNIC Quad101 (IP)
+dns.twnic.tw # TWNIC Quad101 (TW)
+dns.alidns.com # Alibaba AliDNS
+dot.pub # DNSPod / Tencent
+dns.pub # DNSPod
+dns.surfsharkdns.com # Surfshark DNS
+dns.comss.one # Comss.one DNS
+dns.njal.la # Njalla DNS
+dns.hostux.net # Hostux Network
+dot.tiar.app # Tiar.app
+dns.brahma.world # Brahma World

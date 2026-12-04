@@ -1781,13 +1781,245 @@
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
 
+            <!-- ==================== TAB 4: DOH / DOT AVAILABILITY CHECKER ==================== -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/layoutDnsCheckContent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true"
+                android:paddingBottom="96dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="8dp">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            app:cardBackgroundColor="@color/surface"
+                            app:cardCornerRadius="18dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/divider"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="16dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <FrameLayout
+                                        android:layout_width="32dp"
+                                        android:layout_height="32dp"
+                                        android:background="@drawable/bg_icon_pod">
+
+                                        <ImageView
+                                            android:layout_width="16dp"
+                                            android:layout_height="16dp"
+                                            android:layout_gravity="center"
+                                            app:srcCompat="@drawable/ic_dns_check"
+                                            app:tint="@color/accent_cyan" />
+                                    </FrameLayout>
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="10dp"
+                                        android:layout_weight="1"
+                                        android:letterSpacing="0.06"
+                                        android:text="ДОСТУПНОСТЬ DOH / DOT (BETA)"
+                                        android:textColor="@color/on_surface_variant"
+                                        android:textSize="10sp"
+                                        android:textStyle="bold" />
+
+                                    <ImageView
+                                        android:id="@+id/btnHelpDnsCheck"
+                                        android:layout_width="24dp"
+                                        android:layout_height="24dp"
+                                        android:background="@drawable/bg_tv_focus_icon"
+                                        android:clickable="true"
+                                        android:contentDescription="Справка"
+                                        android:focusable="true"
+                                        android:padding="3dp"
+                                        app:srcCompat="@drawable/ic_help_circle"
+                                        app:tint="@color/on_surface_variant" />
+                                </LinearLayout>
+
+                                <!-- Protocol Filter Chips -->
+                                <HorizontalScrollView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="12dp"
+                                    android:scrollbars="none">
+
+                                    <LinearLayout
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="horizontal">
+
+                                        <TextView
+                                            android:id="@+id/chipCheckAll"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:background="@drawable/bg_tab_active"
+                                            android:clickable="true"
+                                            android:focusable="true"
+                                            android:paddingHorizontal="12dp"
+                                            android:paddingVertical="6dp"
+                                            android:text="DoH + DoT"
+                                            android:textColor="@color/accent_cyan"
+                                            android:textSize="12sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:id="@+id/chipCheckDot"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="6dp"
+                                            android:background="@drawable/bg_chip_squircle"
+                                            android:clickable="true"
+                                            android:focusable="true"
+                                            android:paddingHorizontal="12dp"
+                                            android:paddingVertical="6dp"
+                                            android:text="Только DoT"
+                                            android:textColor="@color/on_surface_variant"
+                                            android:textSize="12sp" />
+
+                                        <TextView
+                                            android:id="@+id/chipCheckDoh"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="6dp"
+                                            android:background="@drawable/bg_chip_squircle"
+                                            android:clickable="true"
+                                            android:focusable="true"
+                                            android:paddingHorizontal="12dp"
+                                            android:paddingVertical="6dp"
+                                            android:text="Только DoH"
+                                            android:textColor="@color/on_surface_variant"
+                                            android:textSize="12sp" />
+
+                                        <TextView
+                                            android:id="@+id/chipCheckWorkingOnly"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="6dp"
+                                            android:background="@drawable/bg_chip_squircle"
+                                            android:clickable="true"
+                                            android:focusable="true"
+                                            android:paddingHorizontal="12dp"
+                                            android:paddingVertical="6dp"
+                                            android:text="Только рабочие"
+                                            android:textColor="@color/on_surface_variant"
+                                            android:textSize="12sp" />
+                                    </LinearLayout>
+                                </HorizontalScrollView>
+
+                                <!-- Test Domain Input -->
+                                <EditText
+                                    android:id="@+id/etDnsCheckDomain"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="44dp"
+                                    android:layout_marginTop="10dp"
+                                    android:background="@drawable/bg_tab_active"
+                                    android:fontFamily="monospace"
+                                    android:hint="Тестовый домен (example.com)"
+                                    android:imeOptions="actionDone"
+                                    android:inputType="textUri"
+                                    android:paddingHorizontal="14dp"
+                                    android:singleLine="true"
+                                    android:text="example.com"
+                                    android:textColor="@color/on_surface"
+                                    android:textColorHint="@color/on_surface_variant"
+                                    android:textSize="13sp" />
+
+                                <!-- Run Check Button -->
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnRunDnsCheck"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="48dp"
+                                    android:layout_marginTop="12dp"
+                                    android:backgroundTint="@color/primary"
+                                    android:text="Проверить серверы"
+                                    android:textAllCaps="false"
+                                    android:textColor="@color/on_primary"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold"
+                                    app:cornerRadius="12dp" />
+
+                                <ProgressBar
+                                    android:id="@+id/pbDnsCheck"
+                                    style="?android:attr/progressBarStyleHorizontal"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="4dp"
+                                    android:layout_marginTop="10dp"
+                                    android:indeterminate="false"
+                                    android:progressTint="@color/accent_cyan"
+                                    android:visibility="gone" />
+
+                                <TextView
+                                    android:id="@+id/tvDnsCheckStats"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="8dp"
+                                    android:text="Beta-версия (в тестировании). Нажмите «Проверить серверы» для теста доступности и пинга"
+                                    android:textColor="@color/on_surface_variant"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <TextView
+                            android:id="@+id/tvDnsCheckListHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:layout_marginBottom="6dp"
+                            android:letterSpacing="0.06"
+                            android:text="СПИСОК СЕРВЕРОВ"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvDnsCheckResults"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:nestedScrollingEnabled="false" />
+
+                        <TextView
+                            android:id="@+id/tvDnsCheckEmpty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:gravity="center"
+                            android:text="Нет серверов для отображения"
+                            android:textColor="@color/on_surface_variant"
+                            android:textSize="13sp"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
+
+            </androidx.core.widget.NestedScrollView>
+
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Floating Bottom Navigation Capsule Bar (Matching the exact design of reference screenshot) -->
+    <!-- Floating Bottom Navigation Capsule Bar -->
     <LinearLayout
         android:id="@+id/bottomNavCapsule"
-        android:layout_width="260dp"
+        android:layout_width="300dp"
         android:layout_height="58dp"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="20dp"
@@ -1807,7 +2039,7 @@
             android:clickable="true"
             android:contentDescription="Утечка DNS"
             android:focusable="true"
-            android:nextFocusLeft="@+id/navServices"
+            android:nextFocusLeft="@+id/navDnsCheck"
             android:nextFocusRight="@+id/navCdn">
 
             <View
@@ -1866,7 +2098,7 @@
             android:contentDescription="Домены сервисов"
             android:focusable="true"
             android:nextFocusLeft="@+id/navCdn"
-            android:nextFocusRight="@+id/navDnsLeak">
+            android:nextFocusRight="@+id/navDnsCheck">
 
             <View
                 android:id="@+id/ivNavServicesBg"
@@ -1881,6 +2113,35 @@
                 android:layout_height="22dp"
                 android:layout_gravity="center"
                 app:srcCompat="@drawable/ic_domain_list"
+                app:tint="@color/on_surface_variant" />
+        </FrameLayout>
+
+        <!-- Nav Item 4: DoH / DoT Availability Check -->
+        <FrameLayout
+            android:id="@+id/navDnsCheck"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tv_focus_icon"
+            android:clickable="true"
+            android:contentDescription="Доступность DoH и DoT"
+            android:focusable="true"
+            android:nextFocusLeft="@+id/navServices"
+            android:nextFocusRight="@+id/navDnsLeak">
+
+            <View
+                android:id="@+id/ivNavDnsCheckBg"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_gravity="center"
+                android:background="@android:color/transparent" />
+
+            <ImageView
+                android:id="@+id/ivNavDnsCheckIcon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                app:srcCompat="@drawable/ic_dns_check"
                 app:tint="@color/on_surface_variant" />
         </FrameLayout>
 

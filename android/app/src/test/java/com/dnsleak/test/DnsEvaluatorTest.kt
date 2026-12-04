@@ -4,6 +4,8 @@ import com.dnsleak.test.model.DnsHijackStatus
 import com.dnsleak.test.model.DnsLeakResult
 import com.dnsleak.test.model.DnsServerItem
 import com.dnsleak.test.model.LocalDnsInfo
+import com.dnsleak.test.service.DnsAvailabilityChecker
+import com.dnsleak.test.service.DnsProto
 import com.dnsleak.test.util.CountryUtils
 import com.dnsleak.test.util.DnsEvaluator
 import org.junit.Assert.assertEquals
@@ -121,5 +123,46 @@ class DnsEvaluatorTest {
         assertTrue(report.contains("Авто-фоллбэк: ipleak.net недоступен"))
         assertTrue(report.contains("Подмена DNS: Не обнаружена"))
         assertTrue(report.contains("1.1.1.1 | Cloudflare (Sweden)"))
+    }
+
+    @Test
+    fun `DnsAvailabilityChecker builds valid RFC 1035 packet and validates responses`() {
+        val (txId, packet) = DnsAvailabilityChecker.buildDnsQuery("example.com", fixedTxId = 0x1234)
+        assertEquals(0x1234, txId)
+        assertEquals(0x12.toByte(), packet[0])
+        assertEquals(0x34.toByte(), packet[1])
+        assertTrue(packet.size > 12)
+
+        // Valid response: matching TXID and RCODE=0
+        val okResp = ByteArray(16)
+        okResp[0] = 0x12
+        okResp[1] = 0x34
+        okResp[3] = 0x00
+        assertEquals(null, DnsAvailabilityChecker.validateDnsResponse(txId, okResp))
+
+        // TXID mismatch
+        val badTx = okResp.copyOf().apply { this[0] = 0x99.toByte() }
+        assertTrue(DnsAvailabilityChecker.validateDnsResponse(txId, badTx)!!.contains("TXID"))
+
+        // Non-zero RCODE (NXDOMAIN = 3)
+        val badRcode = okResp.copyOf().apply { this[3] = 0x83.toByte() }
+        assertTrue(DnsAvailabilityChecker.validateDnsResponse(txId, badRcode)!!.contains("RCODE=3"))
+    }
+
+    @Test
+    fun `DnsAvailabilityChecker parses server lists ignoring comments and blank lines`() {
+        val raw = """
+            # Comment line
+            
+            one.one.one.one # Cloudflare
+            dns.google
+        """.trimIndent()
+        val parsed = DnsAvailabilityChecker.parseServerList(raw, DnsProto.DOT)
+        assertEquals(2, parsed.size)
+        assertEquals("one.one.one.one", parsed[0].target)
+        assertEquals("Cloudflare", parsed[0].label)
+        assertEquals(DnsProto.DOT, parsed[0].proto)
+        assertEquals("dns.google", parsed[1].target)
+        assertEquals("", parsed[1].label)
     }
 }

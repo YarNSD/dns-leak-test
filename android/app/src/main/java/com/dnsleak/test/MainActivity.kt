@@ -35,11 +35,16 @@ import com.dnsleak.test.model.DnsProvider
 import com.dnsleak.test.model.ServiceDomainItem
 import com.dnsleak.test.service.AppUpdater
 import com.dnsleak.test.service.CdnInspector
+import com.dnsleak.test.service.CheckStatus
+import com.dnsleak.test.service.DnsAvailabilityChecker
+import com.dnsleak.test.service.DnsCheckEntry
 import com.dnsleak.test.service.DnsLeakTester
+import com.dnsleak.test.service.DnsProto
 import com.dnsleak.test.service.LocalDnsInspector
 import com.dnsleak.test.service.ServiceDomainRepository
 import com.dnsleak.test.service.ServiceSuggestion
 import com.dnsleak.test.ui.DnsCardAdapter
+import com.dnsleak.test.ui.DnsCheckAdapter
 import com.dnsleak.test.ui.ServiceAutoCompleteAdapter
 import com.dnsleak.test.ui.ServiceDomainAdapter
 import com.dnsleak.test.util.CountryUtils
@@ -47,7 +52,13 @@ import com.dnsleak.test.util.DnsEvaluator
 import com.dnsleak.test.util.TvUiUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -61,11 +72,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var updater: AppUpdater
     private val dnsAdapter = DnsCardAdapter()
     private val serviceDomainAdapter = ServiceDomainAdapter()
+    private lateinit var dnsCheckAdapter: DnsCheckAdapter
     private val gson = Gson()
 
     private var currentProvider: DnsProvider = DnsProvider.ALL_PROVIDERS.first()
     private var lastResult: DnsLeakResult? = null
     private var currentDisplayedService: ServiceDomainItem? = null
+
+    private var dnsCheckEntries: MutableList<DnsCheckEntry> = mutableListOf()
+    private var dnsCheckFilterProto: DnsProto? = null
+    private var dnsCheckOnlyWorking: Boolean = false
+    private var isDnsCheckRunning: Boolean = false
 
     companion object {
         init {
@@ -131,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         setupBottomNav()
         setupCdnListeners()
         setupServicesListeners()
+        setupDnsCheckListeners()
 
         selectBottomNavTab(0)
         if (TvUiUtils.isTvMode(this)) {
@@ -188,6 +206,15 @@ class MainActivity : AppCompatActivity() {
             }
             false
         }
+
+        // DoH / DoT Availability Checker Recycler
+        dnsCheckAdapter = DnsCheckAdapter { entry ->
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            clipboard?.setPrimaryClip(ClipData.newPlainText(entry.proto.label, entry.target))
+            Toast.makeText(this, "Скопировано (${entry.proto.label}): ${entry.target}", Toast.LENGTH_SHORT).show()
+        }
+        binding.rvDnsCheckResults.layoutManager = LinearLayoutManager(this)
+        binding.rvDnsCheckResults.adapter = dnsCheckAdapter
     }
 
     private fun loadSavedProvider() {
@@ -213,9 +240,6 @@ class MainActivity : AppCompatActivity() {
     private fun setupBottomNav() {
         binding.navDnsLeak.setOnClickListener {
             selectBottomNavTab(0)
-        if (TvUiUtils.isTvMode(this)) {
-            binding.btnCheck.requestFocus()
-        }
         }
 
         binding.navCdn.setOnClickListener {
@@ -224,6 +248,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.navServices.setOnClickListener {
             selectBottomNavTab(2)
+        }
+
+        binding.navDnsCheck.setOnClickListener {
+            selectBottomNavTab(3)
         }
     }
 
@@ -241,9 +269,13 @@ class MainActivity : AppCompatActivity() {
         binding.ivNavServicesBg.setBackgroundResource(android.R.color.transparent)
         binding.ivNavServicesIcon.imageTintList = ColorStateList.valueOf(mutedColor)
 
+        binding.ivNavDnsCheckBg.setBackgroundResource(android.R.color.transparent)
+        binding.ivNavDnsCheckIcon.imageTintList = ColorStateList.valueOf(mutedColor)
+
         binding.layoutDnsLeakContent.visibility = View.GONE
         binding.layoutCdnContent.visibility = View.GONE
         binding.layoutServicesContent.visibility = View.GONE
+        binding.layoutDnsCheckContent.visibility = View.GONE
 
         when (tabIndex) {
             0 -> {
@@ -266,6 +298,13 @@ class MainActivity : AppCompatActivity() {
                 binding.ivNavServicesBg.setBackgroundResource(R.drawable.bg_nav_active_circle)
                 binding.ivNavServicesIcon.imageTintList = ColorStateList.valueOf(onPrimaryColor)
                 binding.layoutServicesContent.visibility = View.VISIBLE
+            }
+            3 -> {
+                binding.tvCategorySubtitle.text = "DOH & DOT AVAILABILITY CHECKER"
+                binding.tvTitle.text = "Проверка DoH / DoT"
+                binding.ivNavDnsCheckBg.setBackgroundResource(R.drawable.bg_nav_active_circle)
+                binding.ivNavDnsCheckIcon.imageTintList = ColorStateList.valueOf(onPrimaryColor)
+                binding.layoutDnsCheckContent.visibility = View.VISIBLE
             }
         }
     }
@@ -1123,6 +1162,182 @@ class MainActivity : AppCompatActivity() {
             if (!success) {
                 Toast.makeText(this@MainActivity, "Ошибка загрузки обновления", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun setupDnsCheckListeners() {
+        val dohList = DnsAvailabilityChecker.loadServers(this, DnsProto.DOH)
+        val dotList = DnsAvailabilityChecker.loadServers(this, DnsProto.DOT)
+        dnsCheckEntries = (dotList + dohList).toMutableList()
+        renderDnsCheckList()
+
+        fun updateProtoChips() {
+            val activeBg = R.drawable.bg_tab_active
+            val inactiveBg = R.drawable.bg_chip_squircle
+            val activeColor = ContextCompat.getColor(this, R.color.accent_cyan)
+            val mutedColor = ContextCompat.getColor(this, R.color.on_surface_variant)
+
+            val chips = listOf(
+                binding.chipCheckAll to null,
+                binding.chipCheckDot to DnsProto.DOT,
+                binding.chipCheckDoh to DnsProto.DOH
+            )
+            for ((view, proto) in chips) {
+                if (dnsCheckFilterProto == proto) {
+                    view.setBackgroundResource(activeBg)
+                    view.setTextColor(activeColor)
+                } else {
+                    view.setBackgroundResource(inactiveBg)
+                    view.setTextColor(mutedColor)
+                }
+            }
+            if (dnsCheckOnlyWorking) {
+                binding.chipCheckWorkingOnly.setBackgroundResource(activeBg)
+                binding.chipCheckWorkingOnly.setTextColor(activeColor)
+            } else {
+                binding.chipCheckWorkingOnly.setBackgroundResource(inactiveBg)
+                binding.chipCheckWorkingOnly.setTextColor(mutedColor)
+            }
+        }
+
+        updateProtoChips()
+
+        binding.chipCheckAll.setOnClickListener {
+            dnsCheckFilterProto = null
+            updateProtoChips()
+            renderDnsCheckList()
+        }
+        binding.chipCheckDot.setOnClickListener {
+            dnsCheckFilterProto = DnsProto.DOT
+            updateProtoChips()
+            renderDnsCheckList()
+        }
+        binding.chipCheckDoh.setOnClickListener {
+            dnsCheckFilterProto = DnsProto.DOH
+            updateProtoChips()
+            renderDnsCheckList()
+        }
+        binding.chipCheckWorkingOnly.setOnClickListener {
+            dnsCheckOnlyWorking = !dnsCheckOnlyWorking
+            updateProtoChips()
+            renderDnsCheckList()
+        }
+
+        binding.btnRunDnsCheck.setOnClickListener {
+            if (!isDnsCheckRunning) {
+                hideKeyboard()
+                runDnsAvailabilityCheck()
+            } else {
+                isDnsCheckRunning = false
+                binding.btnRunDnsCheck.text = "Проверить серверы"
+                binding.pbDnsCheck.visibility = View.GONE
+            }
+        }
+
+        binding.etDnsCheckDomain.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE && !isDnsCheckRunning) {
+                hideKeyboard()
+                runDnsAvailabilityCheck()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.btnHelpDnsCheck.setOnClickListener {
+            showHelpDialog(
+                title = "Проверка доступности DoH / DoT (Beta)",
+                description = "Beta-версия: функция находится в тестировании.\n\n" +
+                    "Выполняет реальные DNS-запросы к публичным серверам DoH (RFC 8484) и DoT (порт 853, RFC 7858), проверяя их доступность в вашей сети и точное время ответа.\n\n" +
+                    "• DoT (TLS:853): именно этот адрес можно скопировать нажатием и вставить в «Частный DNS» на Android или Android TV.\n" +
+                    "• DoH (HTTPS): работает поверх 443 порта и часто проходит там, где порт 853 заблокирован."
+            )
+        }
+    }
+
+    private fun renderDnsCheckList() {
+        val filtered = dnsCheckEntries.filter { entry ->
+            val protoMatch = dnsCheckFilterProto == null || entry.proto == dnsCheckFilterProto
+            val statusMatch = !dnsCheckOnlyWorking || entry.status == CheckStatus.OK
+            protoMatch && statusMatch
+        }.sortedWith(
+            compareBy(
+                {
+                    when (it.status) {
+                        CheckStatus.OK -> 0
+                        CheckStatus.CHECKING -> 1
+                        CheckStatus.PENDING -> 2
+                        CheckStatus.FAIL -> 3
+                    }
+                },
+                { it.latencyMs ?: Long.MAX_VALUE },
+                { it.target }
+            )
+        )
+
+        dnsCheckAdapter.updateData(filtered)
+        binding.tvDnsCheckEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+        binding.tvDnsCheckListHeader.text = "СПИСОК СЕРВЕРОВ (${filtered.size})"
+    }
+
+    private fun runDnsAvailabilityCheck() {
+        val domain = binding.etDnsCheckDomain.text.toString().trim().ifEmpty { "example.com" }
+        val targets = dnsCheckEntries.filter {
+            dnsCheckFilterProto == null || it.proto == dnsCheckFilterProto
+        }
+        if (targets.isEmpty()) return
+
+        isDnsCheckRunning = true
+        binding.btnRunDnsCheck.text = "Остановить"
+        binding.pbDnsCheck.visibility = View.VISIBLE
+        binding.pbDnsCheck.max = targets.size
+        binding.pbDnsCheck.progress = 0
+
+        for (entry in targets) {
+            entry.status = CheckStatus.CHECKING
+            entry.latencyMs = null
+            entry.detail = ""
+        }
+        renderDnsCheckList()
+
+        lifecycleScope.launch {
+            val semaphore = Semaphore(16)
+            var completed = 0
+            var working = 0
+
+            val jobs = targets.map { entry ->
+                async(Dispatchers.IO) {
+                    if (!isDnsCheckRunning) return@async
+                    semaphore.withPermit {
+                        if (!isDnsCheckRunning) return@withPermit
+                        val (ok, ms, detail) = if (entry.proto == DnsProto.DOH) {
+                            DnsAvailabilityChecker.checkDoh(entry.target, domain, 5000)
+                        } else {
+                            DnsAvailabilityChecker.checkDot(entry.target, domain, 5000)
+                        }
+                        withContext(Dispatchers.Main) {
+                            if (!isDnsCheckRunning) return@withContext
+                            entry.status = if (ok) CheckStatus.OK else CheckStatus.FAIL
+                            entry.latencyMs = ms
+                            entry.detail = detail
+                            completed++
+                            if (ok) working++
+                            binding.pbDnsCheck.progress = completed
+                            binding.tvDnsCheckStats.text = "Проверено: $completed / ${targets.size} • Доступно: $working"
+                            if (completed % 8 == 0 || completed == targets.size) {
+                                renderDnsCheckList()
+                            }
+                        }
+                    }
+                }
+            }
+
+            jobs.awaitAll()
+            isDnsCheckRunning = false
+            binding.btnRunDnsCheck.text = "Проверить серверы"
+            binding.pbDnsCheck.visibility = View.GONE
+            binding.tvDnsCheckStats.text = "Готово: доступно $working из ${targets.size} (домен: $domain)"
+            renderDnsCheckList()
         }
     }
 }
